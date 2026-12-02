@@ -12,7 +12,8 @@ int main(int argc, char* argv[])
 		return 0;
 	}
 	std::string gamecom = argv[1];
-	if (gamecom == "--rpc") {
+	if (gamecom == "--rps") {
 		Rock_Paper_Scossors::game();
 	}
+	return 0;
 }

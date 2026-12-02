@@ -55,39 +55,14 @@ static void inline printgame() {
     WriteConsoleOutputCharacterW(hGameOut, comp.c_str(), (DWORD)comp.size(), { 30,5 }, &n);
     WriteConsoleOutputCharacterW(hGameOut, cw.c_str(), (DWORD)cw.size(), { 37,5 }, &n);
 }
-static int inline checkwin(int playerchoice, int compchoice) {
-    // 1 rock 2 scissors 3 paper
-    // return 1 player 2 comp 3 draw
-    if (playerchoice != compchoice) {
-        if (playerchoice == 1) {
-            if (compchoice == 2) {
-                return 1;
-            }
-            else {
-                return 2;
-            }
-        }
-        else if (playerchoice == 2) {
-            if (compchoice == 1) {
-                return 2;
-            }
-            else {
-                return 1;
-            }
-        }
-        else {
-            if (compchoice == 1) {
-                return 1;
-            }
-            else {
-                return 2;
-            }
-        }
+static inline int checkwin(int playerchoice, int compchoice) {
+    if (playerchoice == compchoice) return 3;
+    if ((playerchoice == 1 && compchoice == 2) ||
+        (playerchoice == 2 && compchoice == 3) ||
+        (playerchoice == 3 && compchoice == 1)) {
+        return 1;
     }
-    else {
-        return 3;
-    }
-
+    return 2;
 }
 static inline void countwins(int playerchoice, int compchoice) {
     DWORD n;
@@ -105,15 +80,18 @@ static inline void countwins(int playerchoice, int compchoice) {
 }
 static void inline game() {
     DWORD oldInmode;
+    DWORD n;
     setupGameConsole(oldInmode);
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<> dist(1, 3);
     printrpcrules();
+    FillConsoleOutputAttribute(hGameOut, BACKGROUND_BLUE | BACKGROUND_RED| BACKGROUND_GREEN, 43, { 0,0 }, & n);
+    FillConsoleOutputAttribute(hGameOut, FOREGROUND_GREEN, 15, { 0,5 }, &n);
+    FillConsoleOutputAttribute(hGameOut, FOREGROUND_RED, 15, { 30,5 }, &n);
     while (true) {
         printgame();
         INPUT_RECORD rec;
-        DWORD n;
         ReadConsoleInputW(hIn, &rec, 1, &n);
         const KEY_EVENT_RECORD& k = rec.Event.KeyEvent;
         if (rec.EventType == KEY_EVENT && rec.Event.KeyEvent.bKeyDown) {
